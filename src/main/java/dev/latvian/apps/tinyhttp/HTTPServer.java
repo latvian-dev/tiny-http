@@ -343,7 +343,9 @@ public class HTTPServer<REQ extends HTTPRequest> implements Runnable, ServerRegi
 			var method = firstLine.length == 2 ? HTTPMethod.fromString(firstLine[0]) : null;
 			boolean writeBody = method != null && method.responseBody();
 
-			if (method != null) {
+			if (method == null) {
+				throw new IllegalArgumentException("Invalid HTTP method: " + method + " (" + firstLineStr.replace("\n", "\\n") + ")");
+			} else {
 				var path = firstLine[1];
 
 				while (path.startsWith("/")) {

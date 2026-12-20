@@ -24,7 +24,7 @@ public enum HTTPMethod {
 			case "options", "OPTIONS" -> OPTIONS;
 			case "trace", "TRACE" -> TRACE;
 			case "connect", "CONNECT" -> CONNECT;
-			default -> throw new IllegalArgumentException("Invalid HTTP method: " + method);
+			default -> null;
 		};
 	}
 
