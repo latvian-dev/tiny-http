@@ -328,7 +328,8 @@ public class HTTPServer<REQ extends HTTPRequest> implements Runnable, ServerRegi
 		boolean keepAlive = false;
 
 		try {
-			var firstLineStr = connection.readCRLF();
+			var firstLineStr0 = connection.readCRLF();
+			var firstLineStr = firstLineStr0;
 
 			if (!firstLineStr.toLowerCase().endsWith(" http/1.1")) {
 				connection.status = HTTPConnection.INVALID_REQUEST;
@@ -344,7 +345,7 @@ public class HTTPServer<REQ extends HTTPRequest> implements Runnable, ServerRegi
 			boolean writeBody = method != null && method.responseBody();
 
 			if (method == null) {
-				throw new IllegalArgumentException("Invalid HTTP method: " + method + " (" + firstLineStr.replace("\n", "\\n") + ")");
+				throw new IllegalArgumentException("Invalid HTTP method: " + firstLineStr0.replace("\n", "\\n"));
 			} else {
 				var path = firstLine[1];
 
