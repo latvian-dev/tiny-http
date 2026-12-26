@@ -335,7 +335,8 @@ public class HTTPRequest {
 	}
 
 	public String gitHubSignature() {
-		return header("X-Hub-Signature").asString();
+		var h = header("X-Hub-Signature-256");
+		return (h.isMissing() ? header("X-Hub-Signature") : h).asString();
 	}
 
 	public String gitHubEvent() {
