@@ -41,7 +41,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -101,7 +100,7 @@ public class HTTPServer<REQ extends HTTPRequest> implements Runnable, ServerRegi
 		this.keepAliveTimeout = 15;
 		this.keepWebSocketsAlive = 20_000L;
 		this.boundPort = -1;
-		this.connectionHandler = Executors.newVirtualThreadPerTaskExecutor();
+		this.connectionHandler = null;
 		this.shareOutputOperations = false;
 		this.hashPrefix = new byte[0];
 		this.encodingMethods = ResponseContentEncoding.defaultEncodingMethods();
@@ -308,7 +307,12 @@ public class HTTPServer<REQ extends HTTPRequest> implements Runnable, ServerRegi
 				var connection = createConnection(socketChannel, Instant.now());
 				connection.lastActivity = now;
 				connections.put(connection, DUMMY);
-				connectionHandler.execute(connection);
+
+				if (connectionHandler != null) {
+					connectionHandler.execute(connection);
+				} else {
+					Thread.startVirtualThread(connection);
+				}
 			}
 		} catch (Exception ex) {
 			if (socketChannel != null) {
